@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر الشغل والمصاريف</title>
+<meta name="claude:search" content="تطبيق عربي لتسجيل أيام العمل والمصاريف الشهرية. تعلّم على أيام الشغل في نتيجة الشهر، تكتب اليومية والمصاريف، ويظهر لك المكسب والمصروف والباقي.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#16302b;--mut:#5b716b;--line:#cfdcd7;--work:#0f7a5f;--on:#fff;--bad:#b23a48;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1b19;--card:#172724;--ink:#e6f1ed;--mut:#9ab2ab;--line:#2c433e;--work:#4cc9a4;--on:#08231b;--bad:#ff8b97;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1b19;--card:#172724;--ink:#e6f1ed;--mut:#9ab2ab;--line:#2c433e;--work:#4cc9a4;--on:#08231b;--bad:#ff8b97;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 8px}h2{font-size:1.05rem;margin:24px 0 8px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;min-width:0}
+button{cursor:pointer}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sum{background:var(--card);border-radius:14px;padding:14px}
+.sum div{display:flex;justify-content:space-between}
+.sum .net{font-size:1.5rem;font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.neg{color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal span{font-size:.7rem;color:var(--mut)}
+.cal button{padding:6px 0}
+.cal button[aria-pressed=true]{background:var(--work);border-color:var(--work);color:var(--on);font-weight:800}
+label{display:flex;gap:8px;align-items:center}label input{flex:1}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{grid-column:1/-1;background:var(--work);color:var(--on);border:0;font-weight:600}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+li p{margin:0;flex:1;overflow-wrap:anywhere}li small{display:block;color:var(--mut)}
+.note{color:var(--mut);font-size:.85rem}
+.cats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats label{position:relative;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 2px;font-size:.8rem;cursor:pointer;text-align:center}
+.cats input{position:absolute;opacity:0}
+.cats label:has(:checked){background:var(--work);border-color:var(--work);color:var(--on);font-weight:600}
+.cats label:has(:focus-visible){outline:2px solid var(--ink)}
+svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+li>svg{color:var(--work)}
+.cal button{height:46px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.cal button.adv{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.cal .adv span{flex:1;display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none}
+.cal .adv span:first-child{background:#c62f3f;color:#fff;font-size:.65rem;font-weight:800}
+.cal .adv span:last-child{color:inherit;font-size:.85rem}
+dialog{width:min(320px,90vw);border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+
+.hero{background:linear-gradient(150deg,var(--h1c,#0d6b54),var(--h2c,#083c34));color:#fff;border-radius:24px;padding:20px 16px 16px;box-shadow:0 14px 34px -10px var(--work)}
+.hero .net{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.hero .net span:first-child{opacity:.75;font-size:.9rem}
+#net{font-size:2.4rem;font-weight:800;line-height:1.35}#net.neg{color:#ffb4bc}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:#ffffff17;border-radius:14px;padding:8px 12px}
+.stats span{display:block;font-size:.75rem;opacity:.75}
+.stats .wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.card h2{margin:0 0 10px}
+.bar{margin:0 0 12px}.bar button{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%}
+.bar svg{width:20px;height:20px}#month{font-size:1.1rem}
+input,#form .go,#advForm button{min-height:46px;border-radius:12px}
+input{background:var(--bg);width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--work);outline-offset:2px}
+.cal button{border-radius:12px;border-color:transparent;background:var(--bg)}
+.cal button.today{box-shadow:0 0 0 2px var(--ink)}
+.go{min-height:50px;font-size:1.05rem}
+#list{margin:0}li:last-child{border:0}li>svg{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--bg)}
+li button{font-size:.8rem;padding:4px 10px;color:var(--bad)}
+h1{margin:4px 2px 12px}
+.top{display:flex;justify-content:space-between;align-items:center}
+#gear{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+#themes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#themes button{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:12px}
+#themes i{width:24px;height:24px;border-radius:50%;flex:none}
+#themes [aria-pressed=true]{border:2px solid var(--work);font-weight:800}
+#set button{min-height:44px}#set>label{margin:0 0 12px}#set>label input{flex:none;width:22px;min-height:22px}
+#party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+#party i{position:absolute;width:9px;height:9px;animation:boom .85s ease-out forwards}
+#party .dot{border-radius:50%}
+#party .star{width:13px;height:13px;clip-path:polygon(50% 0,63% 35%,100% 38%,72% 62%,82% 100%,50% 78%,18% 100%,28% 62%,0 38%,37% 35%)}
+#party .rib{width:4px;height:14px;border-radius:4px}
+@keyframes boom{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){#party{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>دفتر الشغل والمصاريف</h1><button id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 2h3.400l.5 2.800 1.700.7 2.300-1.600 2.400 2.400-1.600 2.300.7 1.700 2.800.5v3.400l-2.800.5-.7 1.700 1.600 2.300-2.400 2.400-2.300-1.600-1.700.7-.5 2.800h-3.400l-.5-2.800-1.700-.7-2.300 1.600-2.400-2.400 1.600-2.300-.7-1.700-2.800-.5v-3.400l2.800-.5.7-1.700-1.600-2.300 2.400-2.400 2.300 1.600 1.700-.7z"/></svg></button></div>
+<section class="hero">
+<div class="net"><span>المكسب</span><span id="net"></span></div>
+<div class="stats">
+<div><span>إجمالي اليومية</span><b id="earn"></b></div>
+<div><span>المصاريف</span><b id="spent"></b></div>
+<div><span>أيام الشغل</span><b id="days"></b></div>
+<div><span>السلف</span><b id="advs"></b></div>
+<div class="wide"><span>القبض الصافي</span><b id="due"></b></div>
+</div></section>
+<section class="card">
+<div class="bar"><button id="prev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><strong id="month"></strong><button id="next" aria-label="الشهر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+<h2>دوس على اليوم اللي اشتغلته</h2>
+<p class="note">ولو أخدت سلفة، دوس على اليوم دوسة مطولة.</p>
+<div class="cal" id="cal"></div>
+</section>
+<section class="card"><h2>اليومية</h2>
+<label>أجر اليوم بالجنيه <input id="wage" type="number" min="0" inputmode="decimal"></label>
+</section>
+<section class="card"><h2>ضيف مصروف</h2>
+<form id="form">
+<input id="amt" type="number" min="0.01" step="any" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ" required>
+<div class="cats" id="cats" role="radiogroup" aria-label="النوع"></div>
+<input id="date" type="date" aria-label="التاريخ" required>
+<input id="txt" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
+<button class="go">ضيف المصروف</button>
+</form>
+</section>
+<section class="card"><h2>مصاريف الشهر</h2><ul id="list"></ul></section>
+<p class="note" id="msg">البيانات بتتحفظ على المتصفح ده بس.</p>
+</main>
+<dialog id="set"><strong>الإعدادات</strong><div id="themes"></div>
+<label><input type="checkbox" id="fx"> زينة يوم الشغل</label>
+<button id="setOk" style="width:100%">تم</button></dialog>
+<div id="party" aria-live="polite"></div>
+<dialog id="dlg"><form id="advForm">
+<strong id="advDay" style="grid-column:1/-1"></strong>
+<input id="advAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="أخدت سلفة كام؟" aria-label="مبلغ السلفة" style="grid-column:1/-1">
+<button class="go">احفظ السلفة</button>
+<button type="button" id="advDel">امسح السلفة</button>
+<button type="button" id="advNo">إلغاء</button>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id),KEY='daftar';
+let s={wage:0,days:{},exp:[],adv:{}};
+try{s=Object.assign(s,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+s.wage=Math.max(0,+s.wage||0);s.days=s.days||{};s.adv=s.adv||{};s.exp=Array.isArray(s.exp)?s.exp:[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){$('msg').textContent='المتصفح مش سامح بالحفظ، البيانات هتضيع لما تقفل الصفحة.'}};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const money=n=>n.toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج';
+const ICONS={'أكل':'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M18 21V3c-3 2-4 6-3 11h3"/>','مواصلات':'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 14.5h.01M16 14.5h.01M7 18v3M17 18v3"/>','شحن نت':'<path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19.5h.01"/>','الجمعية':'<circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.500 8.500 6.500 13M15.500 8.500l2 4.500M10 18h4"/>'};
+const icon=c=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[c]||'<circle cx="12" cy="12" r="8"/>')+'</svg>';
+$('cats').innerHTML=Object.keys(ICONS).concat('تانية').map((c,i)=>'<label>'+icon(c)+'<input type="radio" name="cat" value="'+c+'"'+(i?'':' checked')+'>'+c+'</label>').join('');
+let view=new Date();view.setDate(1);
+let armed=null,advKey='',held=false,timer;
+function openAdv(k){
+ clearTimeout(timer);held=true;
+ if($('dlg').open)return;
+ advKey=k;$('advDay').textContent='سلفة يوم '+k;$('advAmt').value=s.adv[k]||'';$('dlg').showModal();
+}
+function setAdv(v){v>0?s.adv[advKey]=v:delete s.adv[advKey];save();$('dlg').close();draw()}
+$('advForm').onsubmit=e=>{e.preventDefault();setAdv(+$('advAmt').value)};
+$('advDel').onclick=()=>setAdv(0);
+$('advNo').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{held=false};
+function draw(){
+ const m=iso(view).slice(0,7);
+ $('month').textContent=view.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+ const cal=$('cal');cal.innerHTML='';
+ ['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'].forEach(d=>{const e=document.createElement('span');e.textContent=d;cal.append(e)});
+ for(let i=0;i<(view.getDay()+1)%7;i++)cal.append(document.createElement('i'));
+ const last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+ for(let d=1;d<=last;d++){
+  const k=m+'-'+pad(d),b=document.createElement('button');
+  b.textContent=d.toLocaleString('ar-EG');b.setAttribute('aria-pressed',!!s.days[k]);
+  const today=k===iso(new Date());
+  if(s.adv[k]){
+   const t=document.createElement('span'),u=document.createElement('span');
+   t.textContent=s.adv[k].toLocaleString('ar-EG');u.textContent=b.textContent;
+   b.className='adv';b.textContent='';b.append(t,u);
+   b.setAttribute('aria-label','يوم '+d+'، سلفة '+s.adv[k]);
+  }
+  b.onpointerdown=()=>{held=false;clearTimeout(timer);timer=setTimeout(()=>openAdv(k),500)};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(timer);
+  b.oncontextmenu=e=>{e.preventDefault();openAdv(k)};
+  b.onclick=()=>{if(held)return;const r=b.getBoundingClientRect();s.days[k]?delete s.days[k]:s.days[k]=1;save();draw();if(s.days[k])party(r)};
+  if(today)b.classList.add('today');
+  cal.append(b);
+ }
+ const n=Object.keys(s.days).filter(k=>k.startsWith(m)).length;
+ const ex=s.exp.filter(x=>x.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ const earn=n*s.wage,spent=ex.reduce((t,x)=>t+x.amt,0);
+ $('days').textContent=n.toLocaleString('ar-EG');$('earn').textContent=money(earn);$('spent').textContent=money(spent);
+ const adv=Object.keys(s.adv).filter(k=>k.startsWith(m)).reduce((t,k)=>t+s.adv[k],0);
+ $('advs').textContent=money(adv);$('due').textContent=money(earn-adv);
+ $('net').textContent=money(earn-spent);$('net').className=earn<spent?'neg':'';
+ const ul=$('list');ul.innerHTML=ex.length?'':'<li>لسه مفيش مصاريف في الشهر ده.</li>';
+ ex.forEach(x=>{
+  const li=document.createElement('li'),p=document.createElement('p'),sm=document.createElement('small'),a=document.createElement('b'),del=document.createElement('button');
+  p.textContent=x.cat+(x.txt?': '+x.txt:'');sm.textContent=x.date;p.append(sm);a.textContent=money(x.amt);
+  del.textContent=armed===x.id?'أكيد؟':'امسح';
+  del.onclick=()=>{if(armed===x.id){s.exp=s.exp.filter(y=>y!==x);armed=null;save()}else armed=x.id;draw()};
+  li.innerHTML=icon(x.cat);li.append(p,a,del);ul.append(li);
+ });
+}
+const VARS=['bg','card','ink','mut','line','work','on','h1c','h2c'];
+const THEMES=[['زمردي'],
+['ليلي','#0d1117','#171d27','#e8edf5','#9aa6b8','#2d3646','#7aa2ff','#0b1430','#2b3a67','#141c36'],
+['بحر','#eaf4fb','#ffffff','#10304a','#537089','#cbdfee','#0b6fb8','#ffffff','#0b6fb8','#063a66'],
+['وردي','#fff0f5','#ffffff','#4a1830','#8a5a70','#f3cddb','#c2336b','#ffffff','#c2336b','#7a1745'],
+['غروب','#fff3ec','#ffffff','#4a2112','#88604f','#f2d3c4','#c24a17','#ffffff','#c24a17','#7d2352'],
+['بنفسجي','#f3f0fc','#ffffff','#271b4d','#675d8a','#dbd3f2','#6741c9','#ffffff','#6741c9','#35207a'],
+['دهبي','#14120d','#211e16','#f6efdc','#b5ab8c','#423b28','#e3b94f','#241b02','#6e5512','#2e2406'],
+['أسود','#000000','#121212','#f2f2f2','#a3a3a3','#2a2a2a','#4cc9a4','#04241a','#242424','#0a0a0a'],
+['كحلي','#07131f','#0f2133','#e3f1fb','#8fabc2','#203a52','#4fc3f7','#032033','#12507a','#08243a'],
+['نبيتي','#170a10','#27121c','#fbe9ef','#bd98a6','#48222f','#ff7fa3','#3a0716','#7a1f3d','#35101d']];
+function theme(){
+ const t=THEMES[s.theme||0]||THEMES[0],r=document.documentElement;
+ VARS.forEach((v,i)=>t[i+1]?r.style.setProperty('--'+v,t[i+1]):r.style.removeProperty('--'+v));
+ r.style.colorScheme=t[1]?([1,6,7,8,9].includes(s.theme)?'dark':'light'):'';
+ $('themes').innerHTML='';
+ THEMES.forEach((x,i)=>{
+  const b=document.createElement('button');b.innerHTML='<i style="background:'+(x[6]||'#0f7a5f')+'"></i>'+x[0];
+  b.setAttribute('aria-pressed',i===(s.theme||0));b.onclick=()=>{s.theme=i;save();theme()};$('themes').append(b);
+ });
+}
+function party(r){
+ if(s.fx===false)return;
+ const x=r.left+r.width/2,y=r.top+r.height/2;
+ for(let i=0;i<22;i++){
+  const a=i*Math.PI/11,d=i%2?62:40,e=document.createElement('i');
+  e.className=['dot','star','rib'][i%3];
+  e.style.cssText='left:'+(x-5)+'px;top:'+(y-5)+'px;background:'+['#ff4d6d','#ffb703','#2ec4b6','#4895ef','#9b5de5'][i%5]+';--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px';
+  $('party').append(e);setTimeout(()=>e.remove(),900);
+ }
+}
+$('gear').onclick=()=>$('set').showModal();
+$('setOk').onclick=()=>$('set').close();
+$('fx').checked=s.fx!==false;
+$('fx').onchange=e=>{s.fx=e.target.checked;save()};
+theme();
+$('wage').value=s.wage||'';
+$('wage').oninput=e=>{s.wage=Math.max(0,+e.target.value||0);if(+e.target.value<0)e.target.value=0;save();draw()};
+$('date').value=iso(new Date());
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);draw()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);draw()};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const date=$('date').value;
+ s.exp.push({id:Date.now(),amt:+$('amt').value,cat:$('form').elements.cat.value,date,txt:$('txt').value.trim()});
+ view=new Date(date+'T00:00');view.setDate(1);
+ $('amt').value='';$('txt').value='';save();draw();
+};
+draw();
+</script>
+</body>
+</html>
